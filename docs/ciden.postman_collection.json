@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "API Ciden",
+    "description": "Envoi de SMS au Mali (API Orange ou cartes SIM). Renseignez la variable « cle » avec votre clé d'API (cdn_…). Pour essayer : compte de démonstration demo@ciden.ml / demo-ciden, page Développeurs (SMS simulés).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{cle}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "base", "value": "https://cidenx.expertlabtechnologie.com/api/v1" },
+    { "key": "cle", "value": "cdn_VOTRE_CLE" },
+    { "key": "lot", "value": "" },
+    { "key": "sms_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Compte (forfait, quota, canaux)",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base}}/compte" }
+    },
+    {
+      "name": "Envoyer un SMS",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "if (r.lot) pm.collectionVariables.set('lot', r.lot);",
+              "if (r.messages && r.messages[0]) pm.collectionVariables.set('sms_id', r.messages[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destinataires\": [\"70000000\", \"+223 66 00 00 00\"],\n  \"message\": \"Bonjour, votre commande n°1042 est prête.\"\n}"
+        },
+        "url": "{{base}}/sms"
+      }
+    },
+    {
+      "name": "Programmer un SMS",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destinataires\": \"70000000\",\n  \"message\": \"Rappel : rendez-vous demain à 9 h.\",\n  \"programme_le\": \"2030-01-15T09:00:00\"\n}"
+        },
+        "url": "{{base}}/sms"
+      }
+    },
+    {
+      "name": "Suivre un lot",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": { "raw": "{{base}}/sms?lot={{lot}}", "host": ["{{base}}"], "path": ["sms"], "query": [{ "key": "lot", "value": "{{lot}}" }] }
+      }
+    },
+    {
+      "name": "Détail d'un SMS",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base}}/sms/{{sms_id}}" }
+    },
+    {
+      "name": "SMS reçus",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base}}/recus" }
+    },
+    {
+      "name": "Créer ou mettre à jour un contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telephone\": \"70000000\",\n  \"prenom\": \"Awa\",\n  \"nom\": \"Traoré\",\n  \"champs\": { \"ville\": \"Bamako\" },\n  \"groupes\": [\"Clients fidèles\"]\n}"
+        },
+        "url": "{{base}}/contacts"
+      }
+    }
+  ]
+}

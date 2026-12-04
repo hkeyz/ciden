@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: API Ciden
+  version: "1.0"
+  description: |
+    Envoi de SMS au Mali par l'API SMS Orange ou par vos propres cartes SIM.
+    Clé d'API à créer dans « Développeurs » (forfaits Pro et Business).
+    Pour essayer gratuitement : compte de démonstration demo@ciden.ml / demo-ciden (SMS simulés).
+servers:
+  - url: https://cidenx.expertlabtechnologie.com/api/v1
+security:
+  - cleBearer: []
+  - cleEnTete: []
+
+paths:
+  /compte:
+    get:
+      summary: Forfait, quota du jour et canaux disponibles
+      responses:
+        "200":
+          description: Informations du compte
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Compte" }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+
+  /sms:
+    post:
+      summary: Envoyer un SMS (immédiat ou programmé)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NouvelEnvoi" }
+            example:
+              destinataires: ["70000000", "+223 66 00 00 00"]
+              message: Bonjour, votre commande n°1042 est prête.
+              canal: orange
+      responses:
+        "201":
+          description: SMS créés
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResultatEnvoi" }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "422": { $ref: "#/components/responses/Invalide" }
+        "429": { $ref: "#/components/responses/TropDeRequetes" }
+    get:
+      summary: Lister les SMS (100 par page, du plus récent au plus ancien)
+      parameters:
+        - { name: lot, in: query, schema: { type: string, format: uuid } }
+        - { name: statut, in: query, schema: { $ref: "#/components/schemas/Statut" } }
+        - { name: depuis, in: query, description: SMS modifiés depuis cette date, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Une page de SMS
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  donnees: { type: array, items: { $ref: "#/components/schemas/Sms" } }
+                  page: { type: integer }
+                  pages: { type: integer }
+                  total: { type: integer }
+
+  /sms/{id}:
+    get:
+      summary: Détail d'un SMS
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Le SMS
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sms" }
+        "404": { description: Introuvable }
+
+  /recus:
+    get:
+      summary: SMS reçus sur les SIM passerelles (500 max., du plus ancien au plus récent)
+      parameters:
+        - { name: depuis, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: SMS reçus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  donnees: { type: array, items: { $ref: "#/components/schemas/SmsRecu" } }
+
+  /contacts:
+    post:
+      summary: Créer ou mettre à jour un contact (identifié par son numéro)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NouveauContact" }
+      responses:
+        "200": { description: Contact mis à jour, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "201": { description: Contact créé, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "422": { $ref: "#/components/responses/Invalide" }
+
+components:
+  securitySchemes:
+    cleBearer: { type: http, scheme: bearer, description: "Clé d'API (cdn_…)" }
+    cleEnTete: { type: apiKey, in: header, name: X-Api-Key }
+
+  responses:
+    NonAuthentifie:
+      description: Clé absente ou invalide
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erreur" } } }
+    Invalide:
+      description: Données invalides
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erreur" } } }
+    TropDeRequetes:
+      description: Plus de 120 requêtes par minute
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erreur" } } }
+
+  schemas:
+    Statut:
+      type: string
+      enum: [en_attente, en_cours, envoye, livre, echec, annule]
+
+    Compte:
+      type: object
+      properties:
+        organisation: { type: string }
+        forfait: { type: string, nullable: true }
+        fin_abonnement: { type: string, format: date-time, nullable: true }
+        sms_aujourdhui: { type: integer }
+        quota_jour: { type: integer, nullable: true, description: null = illimité }
+        canaux: { type: array, items: { type: string }, example: [orange, "sim:auto", "sim:1"] }
+        canal_defaut: { type: string, nullable: true }
+
+    NouvelEnvoi:
+      type: object
+      required: [destinataires, message]
+      properties:
+        destinataires:
+          oneOf:
+            - { type: string }
+            - { type: array, maxItems: 1000, items: { type: string } }
+        message: { type: string, maxLength: 1600 }
+        canal: { type: string, pattern: "^(orange|sim:auto|sim:\\d+)$" }
+        programme_le: { type: string, format: date-time, description: Date future pour un envoi programmé }
+
+    ResultatEnvoi:
+      type: object
+      properties:
+        lot: { type: string, format: uuid }
+        crees: { type: integer }
+        desabonnes_exclus: { type: integer }
+        messages: { type: array, items: { $ref: "#/components/schemas/Sms" } }
+
+    Sms:
+      type: object
+      properties:
+        id: { type: integer }
+        lot: { type: string, format: uuid, nullable: true }
+        telephone: { type: string, example: "+22370000000" }
+        message: { type: string }
+        canal: { type: string, enum: [orange, sim] }
+        statut: { $ref: "#/components/schemas/Statut" }
+        segments: { type: integer }
+        programme_le: { type: string, format: date-time }
+        envoye_le: { type: string, format: date-time, nullable: true }
+        livre_le: { type: string, format: date-time, nullable: true }
+        erreur: { type: string, nullable: true }
+
+    SmsRecu:
+      type: object
+      properties:
+        id: { type: integer }
+        telephone: { type: string }
+        message: { type: string }
+        action: { type: string, nullable: true, enum: [desabonnement, reabonnement, null] }
+        recu_le: { type: string, format: date-time }
+
+    NouveauContact:
+      type: object
+      required: [telephone]
+      properties:
+        telephone: { type: string }
+        prenom: { type: string }
+        nom: { type: string }
+        email: { type: string, format: email }
+        champs: { type: object, additionalProperties: { type: string } }
+        groupes: { type: array, items: { type: string } }
+
+    Contact:
+      type: object
+      properties:
+        id: { type: integer }
+        telephone: { type: string }
+        prenom: { type: string, nullable: true }
+        nom: { type: string, nullable: true }
+        desabonne: { type: boolean }
+
+    Erreur:
+      type: object
+      properties:
+        message: { type: string }
+        errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
