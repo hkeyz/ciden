@@ -19,7 +19,7 @@ Sa particularité : chaque entreprise choisit comment ses SMS partent —
 |---|---|
 | **Démonstration en ligne** | [cidenx.expertlabtechnologie.com/login](https://cidenx.expertlabtechnologie.com/login) — bouton **« Entrer dans la démo »** |
 | **Identifiants de démo** | `demo@ciden.ml` / `demo-ciden` |
-| **Application Android** | [Télécharger l'APK](https://cidenx.expertlabtechnologie.com/application) |
+| **Application Android** | [Page de téléchargement](https://cidenx.expertlabtechnologie.com/application) · [Guide d'installation et de liaison](docs/installation-android.md) |
 | **API** | [Documentation](docs/api.md) · [Spécification OpenAPI](docs/openapi.yaml) · [Collection Postman](docs/ciden.postman_collection.json) |
 
 **Dans la démonstration, aucun SMS n'est réellement envoyé** : les messages passent directement au statut « Livré ».
@@ -64,6 +64,10 @@ Une seule application, deux usages :
 - **Espace de gestion** complet sur mobile : contacts, groupes, import Excel, envoi, campagnes, réception, réglages des SIM.
 - **Passerelle SIM** : le téléphone envoie les SMS de l'entreprise avec ses propres cartes SIM, reçoit les réponses et fonctionne en arrière-plan.
   Il peut aussi **copier les contacts Ciden dans Google Contacts** (dans le compte Google du téléphone).
+
+L'application s'installe en dehors du Play Store : le [guide d'installation](docs/installation-android.md) explique comment
+passer les avertissements d'Android, **débloquer l'autorisation SMS (Android 13 et plus)**, empêcher la mise en veille
+selon la marque du téléphone, puis relier le téléphone à votre compte.
 
 ---
 
