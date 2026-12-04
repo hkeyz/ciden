@@ -1,0 +1,2 @@
+# APK publiés dans les Releases GitHub, jamais dans l'historique Git.
+*.apk

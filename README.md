@@ -19,7 +19,7 @@ Sa particularité : chaque entreprise choisit comment ses SMS partent —
 |---|---|
 | **Démonstration en ligne** | [cidenx.expertlabtechnologie.com/login](https://cidenx.expertlabtechnologie.com/login) — bouton **« Entrer dans la démo »** |
 | **Identifiants de démo** | `demo@ciden.ml` / `demo-ciden` |
-| **Application Android** | [Page de téléchargement](https://cidenx.expertlabtechnologie.com/application) · [Guide d'installation et de liaison](docs/installation-android.md) |
+| **Application Android** | [Télécharger la dernière version](https://github.com/hkeyz/ciden/releases/latest/download/ciden.apk) · [Toutes les versions](https://github.com/hkeyz/ciden/releases) · [Guide d'installation et de liaison](docs/installation-android.md) |
 | **API** | [Documentation](docs/api.md) · [Spécification OpenAPI](docs/openapi.yaml) · [Collection Postman](docs/ciden.postman_collection.json) |
 
 **Dans la démonstration, aucun SMS n'est réellement envoyé** : les messages passent directement au statut « Livré ».
